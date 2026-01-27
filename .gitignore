@@ -1,0 +1,5 @@
+airpaste
+data/
+web/
+internal/*/
+!internal/.gitkeep
