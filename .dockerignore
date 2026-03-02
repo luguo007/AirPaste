@@ -1,0 +1,15 @@
+*.md
+.git
+.gitignore
+Dockerfile
+.dockerignore
+*.test
+*_test.go
+coverage.txt
+.vscode
+.idea
+node_modules
+dist
+build
+.env
+.env.local

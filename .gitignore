@@ -1,7 +1,0 @@
-airpaste
-data/
-web/
-internal/*/
-!internal/.gitkeep
-pkg/*/
-!pkg/.gitkeep

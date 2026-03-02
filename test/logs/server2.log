@@ -1,0 +1,17 @@
+2026/01/29 10:55:54 Config loaded:
+2026/01/29 10:55:54   Max Memory: 524288000 bytes
+2026/01/29 10:55:54   Max Disk: 10737418240 bytes
+2026/01/29 10:55:54   Large File Threshold: 104857600 bytes
+2026/01/29 10:55:54   Default TTL: 2m0s
+2026/01/29 10:55:54   Cleanup Interval: 30s
+2026/01/29 10:55:54   Chunk Size: 16777216 bytes
+2026/01/29 10:55:54   Upload Session TTL: 10m0s
+2026/01/29 10:55:54   Max Uploads: 2
+2026/01/29 10:55:54 Initializing cache directory: ./cache
+2026/01/29 10:55:54 Cache directory initialized: /home/lvguo/trae/AirPaste_v1.0/test/cache (cleaned)
+2026/01/29 10:55:54 WebSocket event emitter configured
+2026/01/29 10:55:54 Server starting on :8080
+2026/01/29 10:55:54 Upload cleanup scheduler started
+2026/01/29 10:55:54 Upload cleanup scheduler started with interval: 30s
+2026/01/29 10:55:54 File cleanup worker started
+2026/01/29 10:56:42 Upload initialized: id=upload_1769655402611715844, filename=kill_test.bin, size=10485760, chunks=1
