@@ -1,1 +1,51 @@
-test/
+# ==========================================
+# 依要求：把非必要的文件排在外，所有文本/markdown文档不要排除
+# ==========================================
+
+# 1. 编译产物与独立二进制文件
+/airpaste
+/bin/
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+*.test
+*.out
+
+# 2. 运行时生成的数据和缓存
+/data/
+/tmp/
+*.log
+
+# 3. 前端依赖和产物
+/frontend/node_modules/
+/frontend/dist/
+/frontend/.eslintcache
+/frontend/npm-debug.log*
+/frontend/yarn-error.log*
+/frontend/yarn-debug.log*
+
+# 4. 其他打包归档压缩文件
+*.tar
+*.tar.gz
+*.zip
+*.7z
+*.rar
+
+# 5. 编辑器和系统临时文件
+.DS_Store
+.vscode/
+.idea/
+.trae/
+*.swp
+*.swo
+
+# ==========================================
+# 确保所有 Markdown、文本及文档类型不被任何规则意外排除
+# ==========================================
+!*.md
+!*.txt
+!*.rst
+!*.csv
+!*.json
