@@ -73,7 +73,8 @@ func (c *ttlCleaner) RunOnce() int {
 
 	items := c.store.All()
 	for _, item := range items {
-		if item.ExpiresAt.Before(now) {
+		// v1.2: pinned items are exempt from TTL cleanup
+		if !item.IsPinned && item.ExpiresAt.Before(now) {
 			if c.store.Delete(item.ID) {
 				deletedCount++
 				log.Printf("Deleted expired item: %s (expired at %s)", item.ID, item.ExpiresAt.Format(time.RFC3339))
@@ -92,7 +93,8 @@ func (c *ttlCleaner) RunOnceWithCallback(callback CleanupCallback) int {
 
 	items := c.store.All()
 	for _, item := range items {
-		if item.ExpiresAt.Before(now) {
+		// v1.2: pinned items are exempt from TTL cleanup
+		if !item.IsPinned && item.ExpiresAt.Before(now) {
 			var err error
 			if callback != nil {
 				err = callback(item)

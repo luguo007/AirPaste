@@ -10,11 +10,15 @@ const BASE_URL = '';  // 使用 Vite 代理
 /**
  * 初始化上传
  * POST /api/upload/init
+ * batchId, batchDisplayName, relativePath are optional (for directory upload)
  */
 export async function initUpload(
     filename: string,
     size: number,
-    mimeType: string
+    mimeType: string,
+    batchId?: string,
+    batchDisplayName?: string,
+    relativePath?: string,
 ): Promise<UploadSession> {
     const res = await fetch(`${BASE_URL}/api/upload/init`, {
         method: 'POST',
@@ -23,6 +27,9 @@ export async function initUpload(
             filename,
             size,
             mime_type: mimeType,
+            ...(batchId ? { batch_id: batchId } : {}),
+            ...(batchDisplayName ? { batch_display_name: batchDisplayName } : {}),
+            ...(relativePath ? { relative_path: relativePath } : {}),
         }),
     });
 

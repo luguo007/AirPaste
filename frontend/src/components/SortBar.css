@@ -1,0 +1,40 @@
+.sort-bar {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    flex-wrap: wrap;
+}
+
+.sort-label {
+    font-size: 0.82rem;
+    color: #64748b;
+    white-space: nowrap;
+}
+
+.sort-btn {
+    padding: 0.25rem 0.65rem;
+    border-radius: 99px;
+    border: 1.5px solid #e2e8f0;
+    background: #f8fafc;
+    font-size: 0.8rem;
+    cursor: pointer;
+    color: #334155;
+    transition: all 0.15s;
+    white-space: nowrap;
+}
+
+.sort-btn:hover {
+    border-color: #6366f1;
+    color: #6366f1;
+}
+
+.sort-btn.active {
+    background: #6366f1;
+    color: #fff;
+    border-color: #6366f1;
+}
+
+.sort-arrow {
+    font-size: 0.75rem;
+    opacity: 0.85;
+}

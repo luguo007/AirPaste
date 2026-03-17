@@ -17,4 +17,9 @@ type UploadSession struct {
 	ExpiresAt  time.Time
 
 	ReservedDiskSize int64
+
+	// v1.2: optional batch fields for directory upload (method A)
+	BatchID          string
+	BatchDisplayName string
+	RelativePath     string
 }

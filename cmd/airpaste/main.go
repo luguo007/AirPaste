@@ -15,6 +15,7 @@ import (
 	"github.com/airpaste/airpaste/internal/model"
 	"github.com/airpaste/airpaste/internal/quota"
 	"github.com/airpaste/airpaste/internal/server"
+	"github.com/airpaste/airpaste/internal/service"
 	"github.com/airpaste/airpaste/internal/upload"
 	"github.com/airpaste/airpaste/internal/websocket"
 )
@@ -63,7 +64,8 @@ func main() {
 
 	mux := http.NewServeMux()
 
-	srv := server.NewServer(clipboardManager, uploadManager, quotaManager, cacheDir, cfg.DefaultTTL())
+	statusSvc := service.NewSystemStatusService(clipboardManager, quotaManager, cfg)
+	srv := server.NewServer(clipboardManager, uploadManager, quotaManager, cacheDir, cfg.DefaultTTL(), statusSvc)
 	srv.RegisterRoutes(mux)
 
 	hub := srv.GetHub()

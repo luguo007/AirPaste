@@ -101,3 +101,27 @@
     max-width: 800px;
     margin: 0 auto;
 }
+
+/* Tab navigation */
+.tab-nav {
+    display: flex;
+    gap: 4px;
+    background: var(--border-color, #e2e8f0);
+    border-radius: 8px;
+    padding: 3px;
+}
+
+.tab-btn {
+    padding: 4px 14px;
+    border: none;
+    background: transparent;
+    border-radius: 6px;
+    font-size: 0.85rem;
+    cursor: pointer;
+    color: var(--text-secondary, #64748b);
+    transition: background 0.15s, color 0.15s;
+    font-weight: 500;
+}
+
+.tab-btn:hover { background: rgba(255,255,255,.6); color: var(--text-primary, #1e293b); }
+.tab-btn.active { background: #fff; color: var(--primary-color, #6366f1); box-shadow: 0 1px 4px rgba(0,0,0,.1); }

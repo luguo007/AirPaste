@@ -1,0 +1,108 @@
+.folder-batch-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    background: var(--card-bg, #fff);
+    border: 1.5px solid #a5b4fc;
+    border-radius: 12px;
+    transition: box-shadow 0.15s;
+    position: relative;
+    cursor: default;
+}
+
+.folder-batch-item:hover { box-shadow: 0 4px 16px rgba(99,102,241,.15); }
+.folder-batch-item.batch-pinned {
+    border-color: #f59e0b;
+    background: #fffbeb;
+}
+
+@media (prefers-color-scheme: dark) {
+    .folder-batch-item.batch-pinned {
+        background: rgba(245, 158, 11, 0.15);
+    }
+}
+
+.batch-icon { font-size: 1.8rem; flex-shrink: 0; width: 36px; text-align: center; }
+
+.batch-info { flex: 1; min-width: 0; }
+
+.batch-name {
+    font-size: 0.92rem;
+    font-weight: 600;
+    color: var(--text-primary, #1e293b);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-bottom: 3px;
+}
+
+.batch-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.78rem;
+    color: #64748b;
+    flex-wrap: wrap;
+}
+
+.batch-count { color: #6366f1; font-weight: 500; }
+.batch-size  { color: #64748b; }
+
+.batch-pinned-label {
+    color: #f59e0b;
+    font-weight: 500;
+    font-size: 0.72rem;
+}
+
+/* Hover popover */
+.batch-popover {
+    position: absolute;
+    left: calc(100% + 8px);
+    top: 0;
+    z-index: 900;
+    background: #1e293b;
+    color: #e2e8f0;
+    border-radius: 10px;
+    box-shadow: 0 8px 30px rgba(0,0,0,.35);
+    min-width: 280px;
+    max-width: 400px;
+    max-height: 320px;
+    overflow: hidden;
+    font-size: 0.82rem;
+    animation: popover-in 0.15s ease;
+}
+
+@keyframes popover-in { from { opacity:0; transform:translateX(-6px); } to { opacity:1; transform:translateX(0); } }
+
+.batch-popover-loading { padding: 1.5rem; text-align: center; color: #94a3b8; }
+
+.batch-popover-content { overflow: auto; max-height: 320px; }
+
+.batch-popover-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0.75rem;
+    font-weight: 600;
+    color: #a5f3fc;
+    border-bottom: 1px solid #334155;
+    flex-wrap: wrap;
+}
+
+.batch-popover-count  { font-size: 0.75rem; color: #94a3b8; font-weight: 400; }
+.batch-popover-truncated { font-size: 0.72rem; color: #f59e0b; }
+
+.batch-entry-list { list-style: none; margin: 0; padding: 0; }
+
+.batch-entry {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 4px 0.75rem;
+    border-bottom: 1px solid #1e293b;
+    font-size: 0.78rem;
+}
+
+.entry-path { color: #cbd5e1; font-family: monospace; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 240px; }
+.entry-size { color: #64748b; flex-shrink: 0; margin-left: 8px; }

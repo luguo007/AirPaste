@@ -5,20 +5,19 @@
 
 import { useRef } from 'react';
 import { uploadFile, useActiveUploadsCount } from '../services/uploadService';
+import { useStore } from '../store';
 
 interface UploadButtonProps {
     className?: string;
 }
 
-// 后端最大并发上传数
-const MAX_CONCURRENT_UPLOADS = 2;
-
 export function UploadButton({ className = '' }: UploadButtonProps) {
     const fileInputRef = useRef<HTMLInputElement>(null);
     const activeCount = useActiveUploadsCount();
+    const maxParallelUploads = useStore((s) => s.maxParallelUploads);
 
     const handleClick = () => {
-        if (activeCount >= MAX_CONCURRENT_UPLOADS) {
+        if (activeCount >= maxParallelUploads) {
             alert('上传队列已满，请等待当前上传完成');
             return;
         }
@@ -45,7 +44,7 @@ export function UploadButton({ className = '' }: UploadButtonProps) {
             <button
                 className={`btn btn-secondary ${className}`}
                 onClick={handleClick}
-                disabled={activeCount >= MAX_CONCURRENT_UPLOADS}
+                disabled={activeCount >= maxParallelUploads}
             >
                 📁 上传文件
             </button>

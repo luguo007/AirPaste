@@ -1,32 +1,32 @@
 /**
- * Dashboard 页面
- * 主页面容器
+ * Dashboard v1.2 — Main page with tabbed layout
  */
 
 import { useState, useEffect } from 'react';
 import { ItemList } from '../components/ItemList';
 import { UploadButton } from '../components/UploadButton';
+import { FolderUploadButton } from '../components/FolderUploadButton';
 import { UploadProgress } from '../components/UploadProgress';
 import { TextInput } from '../components/TextInput';
 import { Toast } from '../components/Toast';
+import { SystemStatusTab } from '../components/SystemStatusTab';
 import { usePolling, refresh } from '../hooks/usePolling';
 import { connectWebSocket, disconnectWebSocket } from '../ws/client';
 import { useConnected } from '../services/itemService';
 import './Dashboard.css';
 
+type Tab = 'list' | 'status';
+
 export function Dashboard() {
     const [showTextInput, setShowTextInput] = useState(false);
+    const [activeTab, setActiveTab] = useState<Tab>('list');
     const connected = useConnected();
 
-    // 启用轮询
-    usePolling(true);
+    usePolling(activeTab === 'list');
 
-    // WebSocket 连接
     useEffect(() => {
         connectWebSocket();
-        return () => {
-            disconnectWebSocket();
-        };
+        return () => { disconnectWebSocket(); };
     }, []);
 
     return (
@@ -35,6 +35,20 @@ export function Dashboard() {
             <header className="dashboard-header">
                 <div className="header-left">
                     <h1 className="app-title">📋 AirPaste</h1>
+                    <nav className="tab-nav">
+                        <button
+                            className={`tab-btn ${activeTab === 'list' ? 'active' : ''}`}
+                            onClick={() => setActiveTab('list')}
+                        >
+                            列表
+                        </button>
+                        <button
+                            className={`tab-btn ${activeTab === 'status' ? 'active' : ''}`}
+                            onClick={() => setActiveTab('status')}
+                        >
+                            系统状态
+                        </button>
+                    </nav>
                 </div>
                 <div className="header-right">
                     <span className={`connection-status ${connected ? 'connected' : 'disconnected'}`}>
@@ -47,23 +61,26 @@ export function Dashboard() {
                 </div>
             </header>
 
-            {/* 操作区 */}
-            <div className="dashboard-actions">
-                <button
-                    className="btn btn-primary"
-                    onClick={() => setShowTextInput(true)}
-                >
-                    📝 粘贴文本
-                </button>
-                <UploadButton />
-            </div>
+            {/* 操作区 (only in list tab) */}
+            {activeTab === 'list' && (
+                <div className="dashboard-actions">
+                    <button
+                        className="btn btn-primary"
+                        onClick={() => setShowTextInput(true)}
+                    >
+                        📝 粘贴文本
+                    </button>
+                    <UploadButton />
+                    <FolderUploadButton />
+                </div>
+            )}
 
-            {/* 条目列表 */}
+            {/* 主内容 */}
             <main className="dashboard-main">
-                <ItemList />
+                {activeTab === 'list' ? <ItemList /> : <SystemStatusTab />}
             </main>
 
-            {/* 上传进度 悬浮 */}
+            {/* 上传进度悬浮 */}
             <UploadProgress />
 
             {/* 全局通知 */}

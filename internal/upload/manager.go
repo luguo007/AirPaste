@@ -22,7 +22,9 @@ var (
 )
 
 type UploadManager interface {
-	InitUpload(filename string, size int64, mime string) (*model.UploadSession, error)
+	// InitUpload initializes an upload session. batchID, batchDisplayName, relativePath
+	// are optional; pass empty strings for normal (non-batch) uploads.
+	InitUpload(filename string, size int64, mime, batchID, batchDisplayName, relativePath string) (*model.UploadSession, error)
 
 	UploadChunk(uploadID string, index int, r io.Reader) error
 
@@ -57,7 +59,7 @@ func NewUploadManager(cacheDir string, chunkSize int64, sessionTTL time.Duration
 	}, nil
 }
 
-func (m *uploadManager) InitUpload(filename string, size int64, mime string) (*model.UploadSession, error) {
+func (m *uploadManager) InitUpload(filename string, size int64, mime, batchID, batchDisplayName, relativePath string) (*model.UploadSession, error) {
 	if err := m.quota.TryStartUpload(); err != nil {
 		return nil, fmt.Errorf("%w: %v", ErrUploadQuotaExceeded, err)
 	}
@@ -94,6 +96,10 @@ func (m *uploadManager) InitUpload(filename string, size int64, mime string) (*m
 		CreatedAt:        now,
 		ExpiresAt:        now.Add(m.sessionTTL),
 		ReservedDiskSize: size,
+		// v1.2 batch fields (empty for normal uploads)
+		BatchID:          batchID,
+		BatchDisplayName: batchDisplayName,
+		RelativePath:     relativePath,
 	}
 
 	m.mu.Lock()

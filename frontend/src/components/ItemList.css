@@ -1,3 +1,24 @@
+.item-list-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.item-list-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    pad: 0.25rem 0;
+}
+
+.item-count {
+    font-size: 0.78rem;
+    color: #94a3b8;
+    white-space: nowrap;
+}
+
 .item-list {
     display: flex;
     flex-direction: column;

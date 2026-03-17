@@ -124,7 +124,9 @@ docker run -d \
 | `AIRPASTE_CACHE_DIR` | `/data/cache` | 缓存目录 |
 | `AIRPASTE_MAX_MEMORY` | `524288000` | 内存上限 (500MB) |
 | `AIRPASTE_MAX_DISK` | `10737418240` | 磁盘上限 (10GB) |
-| `AIRPASTE_DEFAULT_TTL` | `48h` | 默认过期时间 |
+| `AIRPASTE_DEFAULT_TTL` | `48h` | 默认对象过期时间 |
+| `AIRPASTE_CLEANUP_INTERVAL` | `5m` | 后台强制清理扫描间隔 |
+| `AIRPASTE_MAX_UPLOADS` | `1` | 默认最大并发上传数（保障设备稳定性） |
 
 ---
 

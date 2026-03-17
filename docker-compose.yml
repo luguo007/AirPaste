@@ -1,0 +1,21 @@
+services:
+  airpaste:
+    build: .
+    container_name: airpaste
+    restart: unless-stopped
+    ports:
+      - "443:443"
+      - "80:80"
+    volumes:
+      - airpaste_data:/data/cache
+      - airpaste_certs:/data/certs
+    environment:
+      - AIRPASTE_MAX_MEMORY=524288000
+      - AIRPASTE_MAX_DISK=10737418240
+      - AIRPASTE_DEFAULT_TTL=48h
+      - AIRPASTE_CLEANUP_INTERVAL=5m
+      - AIRPASTE_MAX_UPLOADS=1
+
+volumes:
+  airpaste_data:
+  airpaste_certs:

@@ -393,3 +393,118 @@ func TestTTLCleaner_Stop_MultipleCalls(t *testing.T) {
 	cleaner.Stop()
 	cleaner.Stop()
 }
+
+// TestTTLCleaner_PinnedItemsAreNeverDeleted verifies the v1.2 critical requirement:
+// Pinned items must NOT be deleted by TTL cleanup, even when expired.
+func TestTTLCleaner_PinnedItemsAreNeverDeleted(t *testing.T) {
+	store := NewClipboardStore()
+	cleaner, err := NewTTLCleaner(store, time.Minute)
+	if err != nil {
+		t.Fatalf("Failed to create TTL cleaner: %v", err)
+	}
+
+	now := time.Now()
+
+	// Expired pinned item — MUST NOT be deleted
+	expiredPinned := &model.ClipboardItem{
+		ID:        "pinned-expired",
+		Type:      model.TypeText,
+		Title:     "Pinned Expired",
+		Content:   "content",
+		CreatedAt: now.Add(-3 * time.Hour),
+		ExpiresAt: now.Add(-1 * time.Hour),
+		IsPinned:  true,
+	}
+
+	// Expired normal item — MUST be deleted
+	expiredNormal := &model.ClipboardItem{
+		ID:        "normal-expired",
+		Type:      model.TypeText,
+		Title:     "Normal Expired",
+		Content:   "content",
+		CreatedAt: now.Add(-3 * time.Hour),
+		ExpiresAt: now.Add(-1 * time.Hour),
+		IsPinned:  false,
+	}
+
+	// Valid pinned item — must NOT be deleted (not expired)
+	validPinned := &model.ClipboardItem{
+		ID:        "pinned-valid",
+		Type:      model.TypeText,
+		Title:     "Pinned Valid",
+		Content:   "content",
+		CreatedAt: now,
+		ExpiresAt: now.Add(1 * time.Hour),
+		IsPinned:  true,
+	}
+
+	store.Add(expiredPinned)
+	store.Add(expiredNormal)
+	store.Add(validPinned)
+
+	deletedCount := cleaner.RunOnce()
+
+	if deletedCount != 1 {
+		t.Errorf("Expected exactly 1 deleted item (the expired normal), got %d", deletedCount)
+	}
+
+	_, exists := store.Get("pinned-expired")
+	if !exists {
+		t.Error("FAIL: Expired pinned item was deleted — must be exempt from TTL cleanup")
+	}
+
+	_, exists = store.Get("normal-expired")
+	if exists {
+		t.Error("FAIL: Expired normal item should have been deleted")
+	}
+
+	_, exists = store.Get("pinned-valid")
+	if !exists {
+		t.Error("FAIL: Valid pinned item should still exist")
+	}
+}
+
+// TestClipboardManager_UnpinTTLRecovery verifies the unpin TTL recovery rule (§5.4.5):
+// - If original expires_at > now: keep original value
+// - If original expires_at <= now: set to now + defaultTTL
+func TestClipboardManager_UnpinTTLRecovery(t *testing.T) {
+	store := NewClipboardStore()
+	manager := NewClipboardManager(store, "/tmp/test-cache")
+	defaultTTL := 48 * time.Hour
+
+	t.Run("keeps original expires_at if still in future", func(t *testing.T) {
+		item, _ := manager.CreateText("content", time.Hour*24)
+		item.IsPinned = true
+		originalExpiry := item.ExpiresAt
+
+		result, err := manager.Unpin(item.ID, defaultTTL)
+		if err != nil {
+			t.Fatalf("Unpin failed: %v", err)
+		}
+		if !result.ExpiresAt.Equal(originalExpiry) {
+			t.Errorf("Expected original expires_at %v, got %v", originalExpiry, result.ExpiresAt)
+		}
+		if result.IsPinned {
+			t.Error("IsPinned should be false after Unpin")
+		}
+	})
+
+	t.Run("resets expires_at to now+defaultTTL if already expired", func(t *testing.T) {
+		item, _ := manager.CreateText("content", time.Hour)
+		// Manually set expires_at to past
+		item.ExpiresAt = time.Now().Add(-1 * time.Hour)
+		item.IsPinned = true
+
+		before := time.Now()
+		result, err := manager.Unpin(item.ID, defaultTTL)
+		if err != nil {
+			t.Fatalf("Unpin failed: %v", err)
+		}
+
+		expectedMin := before.Add(defaultTTL - time.Second)
+		expectedMax := time.Now().Add(defaultTTL + time.Second)
+		if result.ExpiresAt.Before(expectedMin) || result.ExpiresAt.After(expectedMax) {
+			t.Errorf("Expected expires_at roughly now+defaultTTL, got %v", result.ExpiresAt)
+		}
+	})
+}

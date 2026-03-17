@@ -26,6 +26,11 @@ interface AppState {
     itemsLoading: boolean;
     setItems: (items: ClipboardItem[]) => void;
     setItemsLoading: (loading: boolean) => void;
+    updateItemById: (id: string, updated: ClipboardItem) => void;
+
+    // 上传并发限制（来自 /api/system/status max_parallel_uploads）
+    maxParallelUploads: number;
+    setMaxParallelUploads: (n: number) => void;
 
     // 上传任务
     uploads: UploadTask[];
@@ -57,6 +62,13 @@ export const useStore = create<AppState>((set) => ({
     itemsLoading: false,
     setItems: (items) => set({ items }),
     setItemsLoading: (loading) => set({ itemsLoading: loading }),
+    updateItemById: (id, updated) => set((s) => ({
+        items: s.items.map((item) => item.id === id ? updated : item),
+    })),
+
+    // 上传并发限制（后端真值驱动）
+    maxParallelUploads: 1, // conservative default until status is fetched
+    setMaxParallelUploads: (n) => set({ maxParallelUploads: n }),
 
     // 上传任务
     uploads: [],
