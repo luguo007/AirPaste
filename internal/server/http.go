@@ -134,6 +134,7 @@ func (s *Server) RegisterRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /api/items/{id}/ttl", s.handleUpdateTTL)
 	mux.HandleFunc("GET /api/items/{id}/preview", s.handlePreview)
 	mux.HandleFunc("GET /api/batches/{batch_id}", s.handleGetBatch)
+	mux.HandleFunc("GET /api/batches/{batch_id}/download", s.handleDownloadBatch)
 }
 
 func (s *Server) GetHub() *websocket.Hub {
@@ -1030,4 +1031,70 @@ func (s *Server) handleGetBatch(w http.ResponseWriter, r *http.Request) {
 	}
 
 	s.writeJSON(w, http.StatusOK, resp)
+}
+
+// handleDownloadBatch handles GET /api/batches/{batch_id}/download
+func (s *Server) handleDownloadBatch(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodGet {
+		s.writeError(w, http.StatusMethodNotAllowed, "method not allowed")
+		return
+	}
+
+	batchID := r.PathValue("batch_id")
+	if batchID == "" {
+		s.writeError(w, http.StatusBadRequest, "batch_id is required")
+		return
+	}
+
+	items, err := s.clipboardManager.ListByBatchID(batchID)
+	if err != nil {
+		s.writeError(w, http.StatusBadRequest, err.Error())
+		return
+	}
+
+	if len(items) == 0 {
+		s.writeError(w, http.StatusNotFound, "batch not found")
+		return
+	}
+
+	displayName := items[0].BatchDisplayName
+	if displayName == "" {
+		displayName = "batch_" + batchID
+	}
+	safeName := sanitizeFilename(displayName) + ".zip"
+
+	w.Header().Set("Content-Type", "application/zip")
+	w.Header().Set("Content-Disposition", `attachment; filename="`+safeName+`"`)
+
+	zw := zip.NewWriter(w)
+	defer zw.Close()
+
+	for _, item := range items {
+		if item.Type != model.TypeFile || item.FilePath == "" {
+			continue
+		}
+		
+		f, err := os.Open(item.FilePath)
+		if err != nil {
+			log.Printf("Failed to open file %s for batch zip: %v", item.FilePath, err)
+			continue
+		}
+		
+		path := item.RelativePath
+		if path == "" {
+			path = item.Title
+		}
+		
+		fw, err := zw.Create(path)
+		if err != nil {
+			f.Close()
+			log.Printf("Failed to create zip entry for %s: %v", path, err)
+			continue
+		}
+		
+		if _, err := io.Copy(fw, f); err != nil {
+			log.Printf("Failed to copy file %s into zip: %v", item.FilePath, err)
+		}
+		f.Close()
+	}
 }

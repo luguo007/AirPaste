@@ -7,6 +7,7 @@
 
 import { useState, useRef, useCallback, useEffect } from 'react';
 import { getBatch } from '../api/preview';
+import { deleteItem, pinItem, unpinItem } from '../services/itemService';
 import type { ClipboardItem, BatchDetail } from '../types';
 import './FolderBatchItem.css';
 
@@ -34,6 +35,7 @@ export function FolderBatchItem({ batchItems }: FolderBatchItemProps) {
 
     const [hoverDetail, setHoverDetail] = useState<BatchDetail | null>(null);
     const [loadingDetail, setLoadingDetail] = useState(false);
+    const [pinBusy, setPinBusy] = useState(false);
     const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
     const loadDetail = useCallback(async () => {
@@ -64,6 +66,36 @@ export function FolderBatchItem({ batchItems }: FolderBatchItemProps) {
 
     useEffect(() => () => { if (timerRef.current) clearTimeout(timerRef.current); }, []);
 
+    const handleDownload = () => {
+        const link = document.createElement('a');
+        link.href = `/api/batches/${batchId}/download`;
+        link.download = `${displayName}.zip`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    };
+
+    const handleDelete = async () => {
+        if (confirm(`确定删除文件夹 "${displayName}"？`)) {
+            // Delete all items in this batch
+            await Promise.all(batchItems.map(item => deleteItem(item.id)));
+        }
+    };
+
+    const handlePin = async () => {
+        if (pinBusy) return;
+        setPinBusy(true);
+        try {
+            if (isPinned) {
+                await Promise.all(batchItems.map(item => unpinItem(item.id)));
+            } else {
+                await Promise.all(batchItems.map(item => pinItem(item.id)));
+            }
+        } finally {
+            setPinBusy(false);
+        }
+    };
+
     return (
         <div
             className={`folder-batch-item ${isPinned ? 'batch-pinned' : ''}`}
@@ -72,7 +104,8 @@ export function FolderBatchItem({ batchItems }: FolderBatchItemProps) {
         >
             {isPinned && <span className="pin-badge" title="全部已置顶">📌</span>}
 
-            <div className="batch-icon">📦</div>
+            {/* Changed from 📦 to 📁 to correctly represent a folder */}
+            <div className="batch-icon">📁</div>
 
             <div className="batch-info">
                 <div className="batch-name">{displayName}</div>
@@ -85,6 +118,33 @@ export function FolderBatchItem({ batchItems }: FolderBatchItemProps) {
                         </span>
                     )}
                 </div>
+            </div>
+
+            <div className="item-actions">
+                <button
+                    className={`btn-action ${isPinned ? 'btn-pinned' : 'btn-pin'}`}
+                    onClick={handlePin}
+                    disabled={pinBusy}
+                    title={isPinned ? '取消置顶' : '置顶（豁免清理）'}
+                >
+                    {isPinned ? '📍' : '📌'}
+                </button>
+
+                <button
+                    className="btn-action btn-download"
+                    onClick={handleDownload}
+                    title="打包为 ZIP 下载"
+                >
+                    ⬇️
+                </button>
+
+                <button
+                    className="btn-action btn-delete"
+                    onClick={handleDelete}
+                    title="删除文件夹"
+                >
+                    🗑️
+                </button>
             </div>
 
             {/* Hover detail popover */}
