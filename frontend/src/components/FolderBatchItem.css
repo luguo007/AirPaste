@@ -55,6 +55,41 @@
     font-size: 0.72rem;
 }
 
+/* -------- 操作按钮区（复用 ItemCard 语义） -------- */
+.folder-batch-item .item-actions {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-shrink: 0;
+    margin-left: auto;
+}
+
+.folder-batch-item .btn-action {
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 1rem;
+    padding: 5px 7px;
+    border-radius: 6px;
+    transition: background 0.12s;
+    line-height: 1;
+}
+
+.folder-batch-item .btn-action:hover { background: rgba(241,245,249,.15); }
+.folder-batch-item .btn-action:disabled { opacity: 0.45; cursor: not-allowed; }
+
+.folder-batch-item .btn-pin   { opacity: 0.5; }
+.folder-batch-item .btn-pin:hover { opacity: 1; background: rgba(254,249,195,.15); }
+.folder-batch-item .btn-pinned { color: #f59e0b; opacity: 1; }
+.folder-batch-item .btn-pinned:hover { background: rgba(254,249,195,.2); }
+
+.folder-batch-item .btn-download { color: #6366f1; }
+.folder-batch-item .btn-download:hover { background: rgba(224,231,255,.15); }
+
+.folder-batch-item .btn-delete { color: #ef4444; }
+.folder-batch-item .btn-delete:hover { background: rgba(254,226,226,.15); }
+
+
 /* Hover popover */
 .batch-popover {
     position: absolute;

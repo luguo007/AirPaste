@@ -14,7 +14,7 @@ services:
       - AIRPASTE_MAX_DISK=10737418240
       - AIRPASTE_DEFAULT_TTL=48h
       - AIRPASTE_CLEANUP_INTERVAL=5m
-      - AIRPASTE_MAX_UPLOADS=1
+      - AIRPASTE_MAX_UPLOADS=10
 
 volumes:
   airpaste_data:

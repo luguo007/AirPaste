@@ -229,6 +229,11 @@ func (m *uploadManager) CompleteUpload(uploadID string) error {
 	log.Printf("Upload completed: id=%s, filename=%s, size=%d",
 		uploadID, session.Filename, session.TotalSize)
 
+	// 立即释放上传槽位：批次上传是顺序进行的，必须在 completeUpload 成功后
+	// 立即归还 slot，否则下一个文件的 initUpload 会被 ErrUploadLimitExceeded 拒绝。
+	// FinalizeUpload 仍会负责清理临时目录，但不再二次调用 FinishUpload。
+	m.quota.FinishUpload()
+
 	return nil
 }
 
@@ -242,8 +247,8 @@ func (m *uploadManager) FinalizeUpload(uploadID string) error {
 	delete(m.sessions, uploadID)
 	m.mu.Unlock()
 
+	// 只清理临时目录；slot 已在 CompleteUpload 中释放，不再重复调用 FinishUpload。
 	os.RemoveAll(session.TempDir)
-	m.quota.FinishUpload()
 
 	return nil
 }
